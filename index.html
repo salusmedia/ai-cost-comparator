@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Cost Comparator — Coding Tools, Cloud GPUs &amp; Free Checklists (Late 2026)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .range-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- Top Disclaimer Bar -->
+  <div class="bg-amber-50 border-b border-amber-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm text-amber-900">
+      <div class="flex items-center gap-2 font-medium">
+        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span>Estimated reference pricing as of late 2026 — verify live pricing on vendor sites.</span>
+      </div>
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-300 w-fit">
+        Free Tool · Official links only
+      </span>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            Practical Builder Toolkit
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            AI Cost Comparator
+          </h1>
+          <p class="mt-1.5 text-sm sm:text-base text-slate-600 max-w-2xl">
+            Compare rough monthly spend across AI coding assistants and cloud GPU rentals before committing your team budget.
+          </p>
+        </div>
+
+        <!-- Tab Switcher -->
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 w-fit" role="tablist" aria-label="Calculator category">
+          <button
+            id="tab-coding"
+            role="tab"
+            aria-selected="true"
+            class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm"
+          >
+            AI Coding Tools
+          </button>
+          <button
+            id="tab-gpu"
+            role="tab"
+            aria-selected="false"
+            class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900"
+          >
+            Cloud GPU Rental
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Inputs Panel -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+
+      <!-- AI Coding Controls -->
+      <div id="controls-coding" class="space-y-5 animate-fade">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">AI Coding Workload Inputs</h2>
+            <p class="text-xs text-slate-500">Adjust team size, active coding hours, and agent intensity to estimate monthly cost.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-slate-500">Billing mode:</span>
+            <button id="coding-mode-individual" type="button" class="px-2.5 py-1 rounded-md font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">Individual</button>
+            <button id="coding-mode-team" type="button" class="px-2.5 py-1 rounded-md font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Team</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Seats -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label for="input-seats" class="text-sm font-medium text-slate-700">Developer Seats</label>
+              <span id="val-seats" class="text-sm font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">3</span>
+            </div>
+            <input id="input-seats" type="range" min="1" max="50" value="3" class="range-slider w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>1 seat</span>
+              <span>25 seats</span>
+              <span>50 seats</span>
+            </div>
+          </div>
+
+          <!-- Monthly Hours -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label for="input-coding-hours" class="text-sm font-medium text-slate-700">Coding Hours / Seat / Mo</label>
+              <span id="val-coding-hours" class="text-sm font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">80 hrs</span>
+            </div>
+            <input id="input-coding-hours" type="range" min="10" max="200" step="5" value="80" class="range-slider w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>10 hrs</span>
+              <span>100 hrs</span>
+              <span>200 hrs</span>
+            </div>
+          </div>
+
+          <!-- Intensity -->
+          <div>
+            <label for="input-intensity" class="block text-sm font-medium text-slate-700 mb-2">Usage Intensity</label>
+            <select id="input-intensity" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none">
+              <option value="light">Light — Autocomplete &amp; occasional chat</option>
+              <option value="regular" selected>Regular — Daily refactoring &amp; PR reviews</option>
+              <option value="heavy">Heavy Agentic — Multi-file loops &amp; Cloud Agents</option>
+            </select>
+            <p class="text-[11px] text-slate-500 mt-1.5">Token estimates assume prompt caching where supported.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cloud GPU Controls -->
+      <div id="controls-gpu" class="space-y-5 hidden animate-fade">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Cloud GPU Workload Inputs</h2>
+            <p class="text-xs text-slate-500">Compare hourly dedicated rentals vs per-second serverless execution.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+            <input id="toggle-idle-storage" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            Include persistent storage est.
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- GPU Class -->
+          <div>
+            <label for="input-gpu-class" class="block text-sm font-medium text-slate-700 mb-2">GPU Class</label>
+            <select id="input-gpu-class" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none">
+              <option value="H100" selected>H100 (80GB) — Training / Heavy LLM</option>
+              <option value="A100">A100 (40/80GB) — Fine-tuning / Serving</option>
+              <option value="L4">L4 (24GB) — Light Inference / Media</option>
+            </select>
+          </div>
+
+          <!-- GPU Count -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label for="input-gpu-count" class="text-sm font-medium text-slate-700">GPU Count</label>
+              <span id="val-gpu-count" class="text-sm font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">1x</span>
+            </div>
+            <input id="input-gpu-count" type="range" min="1" max="8" value="1" class="range-slider w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>1x</span>
+              <span>4x</span>
+              <span>8x</span>
+            </div>
+          </div>
+
+          <!-- Monthly Hours -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label for="input-gpu-hours" class="text-sm font-medium text-slate-700">Active Hours / Month</label>
+              <span id="val-gpu-hours" class="text-sm font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">120 hrs</span>
+            </div>
+            <input id="input-gpu-hours" type="range" min="5" max="730" step="5" value="120" class="range-slider w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>5 hrs</span>
+              <span>365 hrs</span>
+              <span>730 (24/7)</span>
+            </div>
+          </div>
+
+          <!-- Storage GB -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label for="input-storage" class="text-sm font-medium text-slate-700">Storage (GB)</label>
+              <span id="val-storage" class="text-sm font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">100 GB</span>
+            </div>
+            <input id="input-storage" type="range" min="0" max="2000" step="50" value="100" class="range-slider w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>0 GB</span>
+              <span>1 TB</span>
+              <span>2 TB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Summary Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">Cheapest Option</div>
+        <div id="kpi-winner" class="mt-1 text-lg sm:text-xl font-bold text-emerald-700 truncate">—</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">Lowest Est. / Mo</div>
+        <div id="kpi-lowest" class="mt-1 text-lg sm:text-xl font-bold text-slate-900">$0</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">Savings vs Highest</div>
+        <div id="kpi-savings" class="mt-1 text-lg sm:text-xl font-bold text-indigo-600">$0</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div id="kpi-unit-label" class="text-xs font-medium text-slate-500 uppercase tracking-wide">Lowest / Seat</div>
+        <div id="kpi-unit-val" class="mt-1 text-lg sm:text-xl font-bold text-slate-900">$0</div>
+      </div>
+    </section>
+
+    <!-- Comparison Cards -->
+    <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- Populated dynamically by JS -->
+    </section>
+
+    <!-- Visual Chart + Practical Notes -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-semibold text-slate-900">Estimated Monthly Cost Comparison</h3>
+          <span class="text-xs text-slate-500">USD / month</span>
+        </div>
+        <div class="relative h-64">
+          <canvas id="costChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-slate-900 mb-3">Quick Decision Guardrails</h3>
+          <div id="decision-notes" class="space-y-3 text-sm text-slate-600">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <button
+            id="btn-copy-summary"
+            type="button"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+            </svg>
+            Copy Estimate Summary
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transparent Methodology & Link Notice -->
+    <section class="bg-slate-100 rounded-2xl border border-slate-200 p-5 text-xs text-slate-600 space-y-2">
+      <div class="font-semibold text-slate-800">Pricing Methodology &amp; Link Transparency</div>
+      <p>
+        <strong>AI Coding references (late 2026):</strong> Cursor plans reflect published tiers (Plus $8, Premium $30, Super $100, Ultra $200/mo; Teams seats $30/$100/$200 per seat/mo with third-party models billed separately at API rates). Pay-as-you-go API estimates model Claude Sonnet 5.6 ($2/$10 per MTok input/output) and OpenAI GPT-6.2 Sol ($2/$10 per MTok input/output) with prompt caching assumptions. Actual token burn varies heavily by repo size, context window, and agent loops.
+      </p>
+      <p>
+        <strong>Cloud GPU references (late 2026):</strong> RunPod on-demand (H100 PCIe $2.89/hr, A100 PCIe 80GB $2.09/hr, L4 24GB $0.69/hr + $0.09/GB/mo network storage); Lambda on-demand (H100 PCIe $2.86/hr, A100 40GB $1.48/hr); Replicate serverless per-second billing (H100 $5.49/hr, A100 80GB $5.04/hr, T4 $0.81/hr fallback for light workloads). No hidden tracking or affiliate links are active on this page — all buttons link directly to official vendor pricing pages.
+      </p>
+    </section>
+
+    <!-- Free Starter Checklists -->
+    <section id="starter-checklists" class="space-y-4 pt-2">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            Free Starter Kit
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            2 Practical Cost-Control Checklists
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Run through these quick self-checks before locking in subscriptions or spinning up cloud GPUs.
+          </p>
+        </div>
+        <span class="text-xs text-slate-500">Interactive · Free to copy</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Checklist A -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
+                Starter Checklist A
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">AI Tool Selection Checklist</h3>
+              <p class="text-xs text-slate-500 mt-0.5">6 checks before buying any AI coding or productivity seat.</p>
+            </div>
+            <button
+              type="button"
+              id="btn-copy-checklist-a"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+            >
+              Copy
+            </button>
+          </div>
+          <ul id="checklist-a" class="space-y-3 text-sm text-slate-700 flex-1">
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+              <span><strong class="text-slate-900">Define one real workflow:</strong> Write down a single repetitive task you want to replace this week (e.g., drafting weekly reports) before trying a new tool.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+              <span><strong class="text-slate-900">Check billing mechanics:</strong> Confirm whether pricing is per-seat, per-token, or credit-based—and whether free credits are one-time or refresh monthly.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+              <span><strong class="text-slate-900">Set a hard monthly cap:</strong> For pay-as-you-go APIs or overage billing, configure a dollar limit and usage alerts on day one.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+              <span><strong class="text-slate-900">Verify privacy &amp; training terms:</strong> Confirm that private code, meeting transcripts, and client data are opted out of model training by default.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+              <span><strong class="text-slate-900">Plan team administration:</strong> With 3+ users, verify whether you need centralized billing, SSO, and per-seat usage analytics to avoid shadow spend.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+              <span><strong class="text-slate-900">Run a 14-day pilot:</strong> Start with 1–2 monthly or free seats on real work, measure actual hours saved, and only upgrade to annual billing after proving ROI.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Checklist B -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+                Starter Checklist B
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">10-Minute Cloud GPU Setup &amp; Cost Guardrails</h3>
+              <p class="text-xs text-slate-500 mt-0.5">6 practical safeguards for RunPod, Lambda, and Replicate runs.</p>
+            </div>
+            <button
+              type="button"
+              id="btn-copy-checklist-b"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+            >
+              Copy
+            </button>
+          </div>
+          <ul id="checklist-b" class="space-y-3 text-sm text-slate-700 flex-1">
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+              <span><strong class="text-slate-900">Pick billing model before GPU:</strong> For spiky traffic or a few hours/day, prefer per-second serverless; for continuous training or steady traffic, use dedicated hourly GPUs.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+              <span><strong class="text-slate-900">Right-size VRAM first:</strong> Don't default to an H100. Debug pipelines and LoRA fine-tuning on L4 (24GB) or A100 (40GB) before scaling up.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+              <span><strong class="text-slate-900">Audit persistent storage fees:</strong> Keep model weights on network volumes while active, and delete unused volumes promptly to stop monthly idle charges.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+              <span><strong class="text-slate-900">Enable auto-stop / idle timeouts:</strong> Configure an idle shutdown script or scheduled stop rule before starting any dev pod so forgotten instances never run overnight.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+              <span><strong class="text-slate-900">Use capped prepaid credits:</strong> Load only the budget planned for this experiment and disable uncapped auto-reload billing on test accounts.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+              <span><strong class="text-slate-900">Log cost per run:</strong> Record <code class="px-1 py-0.5 bg-slate-100 rounded text-xs">GPU model × runtime hrs × hourly rate</code> in your notes to anchor future scaling decisions in real numbers.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free Substack CTA -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 mb-3">
+            Free Newsletter
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">
+            Want practical AI cost breakdowns &amp; deep dives?
+          </h2>
+          <p class="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
+            Subscribe free on Substack for clear pricing updates, real-world workflow benchmarks, and practical guides you can put to work right away—zero hype, no spam.
+          </p>
+        </div>
+        <div class="shrink-0">
+          <a
+            href="https://medaideepdive.substack.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-sm font-bold shadow-sm transition-colors w-full md:w-auto"
+          >
+            Subscribe Free on Substack
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700">
+    Summary copied to clipboard
+  </div>
+
+  <script>
+    // State
+    const state = {
+      activeTab: 'coding',
+      codingMode: 'individual', // 'individual' | 'team'
+      seats: 3,
+      codingHours: 80,
+      intensity: 'regular', // 'light' | 'regular' | 'heavy'
+      gpuClass: 'H100', // 'H100' | 'A100' | 'L4'
+      gpuCount: 1,
+      gpuHours: 120,
+      storageGb: 100,
+      includeStorage: true
+    };
+
+    // Late 2026 Reference Pricing Tables (Official URLs only)
+    const CODING_VENDORS = {
+      cursor: {
+        name: 'Cursor',
+        tagline: 'AI Code Editor + Agents',
+        officialUrl: 'https://www.cursor.com/pricing'
+      },
+      claude: {
+        name: 'Claude API / Code',
+        tagline: 'Anthropic Pay-As-You-Go (Sonnet 5.6)',
+        officialUrl: 'https://platform.claude.com/docs/en/about-claude/pricing'
+      },
+      openai: {
+        name: 'OpenAI Codex / API',
+        tagline: 'Pay-As-You-Go (GPT-6.2 Sol) / Credits',
+        officialUrl: 'https://developers.openai.com/api/docs/pricing'
+      }
+    };
+
+    // Token burn per coding hour (millions of tokens: input / cached / output)
+    const INTENSITY_PROFILES = {
+      light: { label: 'Light', inputMTokHr: 0.04, cachedMTokHr: 0.10, outputMTokHr: 0.015, cursorTier: 'Plus', cursorBase: 8, cursorTeamBase: 30, cursorOveragePerHr: 0.05 },
+      regular: { label: 'Regular', inputMTokHr: 0.12, cachedMTokHr: 0.45, outputMTokHr: 0.045, cursorTier: 'Premium', cursorBase: 30, cursorTeamBase: 30, cursorOveragePerHr: 0.15 },
+      heavy: { label: 'Heavy Agentic', inputMTokHr: 0.35, cachedMTokHr: 1.40, outputMTokHr: 0.14, cursorTier: 'Super', cursorBase: 100, cursorTeamBase: 100, cursorOveragePerHr: 0.35 }
+    };
+
+    const GPU_RATES = {
+      H100: {
+        label: 'H100 (80GB)',
+        runpod: { hourly: 2.89, storagePerGb: 0.09, note: 'H100 PCIe 80GB on-demand' },
+        lambda: { hourly: 2.86, storagePerGb: 0.10, note: 'H100 PCIe 80GB on-demand (est. storage)' },
+        replicate: { hourly: 5.49, storagePerGb: 0.00, note: 'Serverless per-second ($0.001525/sec), zero idle cost' }
+      },
+      A100: {
+        label: 'A100 (40/80GB)',
+        runpod: { hourly: 2.09, storagePerGb: 0.09, note: 'A100 PCIe 80GB on-demand' },
+        lambda: { hourly: 1.48, storagePerGb: 0.10, note: 'A100 PCIe 40GB on-demand (check 80GB tier separately)' },
+        replicate: { hourly: 5.04, storagePerGb: 0.00, note: 'A100 80GB serverless ($0.001400/sec), zero idle cost' }
+      },
+      L4: {
+        label: 'L4 (24GB)',
+        runpod: { hourly: 0.69, storagePerGb: 0.09, note: 'L4 24GB on-demand' },
+        lambda: { hourly: 1.48, storagePerGb: 0.10, note: 'No native L4 SKU — uses A100 40GB ($1.48/hr) as closest listed option' },
+        replicate: { hourly: 0.81, storagePerGb: 0.00, note: 'No native L4 SKU — uses T4 16GB ($0.000225/sec) for light inference comparison' }
+      }
+    };
+
+    const GPU_VENDORS = {
+      runpod: {
+        name: 'RunPod',
+        tagline: 'Flexible Pods & Network Storage',
+        officialUrl: 'https://www.runpod.io/pricing'
+      },
+      lambda: {
+        name: 'Lambda',
+        tagline: 'Reserved & On-Demand GPU Cloud',
+        officialUrl: 'https://lambda.com/pricing'
+      },
+      replicate: {
+        name: 'Replicate',
+        tagline: 'Serverless Per-Second Inference',
+        officialUrl: 'https://replicate.com/pricing'
+      }
+    };
+
+    let chartInstance = null;
+
+    function fmtUsd(num) {
+      return '$' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function fmtUsdExact(num) {
+      return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function computeCodingResults() {
+      const p = INTENSITY_PROFILES[state.intensity];
+      const seats = state.seats;
+      const hrs = state.codingHours;
+
+      // Cursor estimate
+      const seatRate = state.codingMode === 'team' ? p.cursorTeamBase : p.cursorBase;
+      const cursorBaseTotal = seatRate * seats;
+      // Third-party model overage estimate for extra hours above typical included allowance (60 hrs/mo light, 80 regular, 100 heavy)
+      const includedHrs = state.intensity === 'light' ? 60 : state.intensity === 'regular' ? 80 : 120;
+      const extraHrs = Math.max(0, hrs - includedHrs);
+      const cursorOverage = extraHrs * p.cursorOveragePerHr * seats;
+      const cursorTotal = cursorBaseTotal + cursorOverage;
+
+      // Claude Sonnet 5.6 API: $2 / MTok in, $0.10 / MTok cached hit, $10 / MTok out
+      const claudePerHr = (p.inputMTokHr * 2.0) + (p.cachedMTokHr * 0.10) + (p.outputMTokHr * 10.0);
+      const claudeTotal = claudePerHr * hrs * seats;
+
+      // OpenAI GPT-6.2 Sol API: $2 / MTok in, $0.10 / MTok cached, $10 / MTok out (add ~15% overhead for background cloud containers/retries on heavy)
+      const openaiMultiplier = state.intensity === 'heavy' ? 1.15 : 1.05;
+      const openaiPerHr = ((p.inputMTokHr * 2.0) + (p.cachedMTokHr * 0.10) + (p.outputMTokHr * 10.0)) * openaiMultiplier;
+      const openaiTotal = openaiPerHr * hrs * seats;
+
+      return [
+        {
+          id: 'cursor',
+          ...CODING_VENDORS.cursor,
+          total: cursorTotal,
+          perUnit: cursorTotal / seats,
+          unitLabel: '/seat/mo',
+          tierBadge: `${state.codingMode === 'team' ? 'Teams ' : ''}${p.cursorTier} ($${seatRate}/seat)`,
+          breakdown: [
+            `Base seats (${seats} × $${seatRate}): ${fmtUsdExact(cursorBaseTotal)}`,
+            `Est. extra 3rd-party usage: ${fmtUsdExact(cursorOverage)}`
+          ],
+          note: state.codingMode === 'team'
+            ? 'Includes centralized billing, SSO, and analytics. Third-party models billed at API rates + Token Rate.'
+            : 'Plus tier ($8) uses first-party models only; Premium+ unlocks Claude/GPT at API list price.'
+        },
+        {
+          id: 'claude',
+          ...CODING_VENDORS.claude,
+          total: claudeTotal,
+          perUnit: claudeTotal / seats,
+          unitLabel: '/seat/mo',
+          tierBadge: 'Pay-As-You-Go API',
+          breakdown: [
+            `Est. rate: ${fmtUsdExact(claudePerHr)} / active hr`,
+            `Total volume: ${(seats * hrs).toLocaleString()} coding hrs`
+          ],
+          note: 'Models Sonnet 5.6 ($2/$10 per MTok, $0.10 cached). Zero seat lock-in — ideal for variable workloads.'
+        },
+        {
+          id: 'openai',
+          ...CODING_VENDORS.openai,
+          total: openaiTotal,
+          perUnit: openaiTotal / seats,
+          unitLabel: '/seat/mo',
+          tierBadge: 'API / Codex Credit Est.',
+          breakdown: [
+            `Est. rate: ${fmtUsdExact(openaiPerHr)} / active hr`,
+            `Includes ~${Math.round((openaiMultiplier - 1) * 100)}% container/retry buffer`
+          ],
+          note: 'GPT-6.2 Sol reference ($2/$10 per MTok). Compare with Codex Plus ($20) or Pro 5x ($100) subscriptions.'
+        }
+      ];
+    }
+
+    function computeGpuResults() {
+      const rates = GPU_RATES[state.gpuClass];
+      const count = state.gpuCount;
+      const hrs = state.gpuHours;
+      const storage = state.includeStorage ? state.storageGb : 0;
+
+      const buildItem = (id) => {
+        const v = GPU_VENDORS[id];
+        const r = rates[id];
+        const computeTotal = r.hourly * count * hrs;
+        const storageTotal = storage * r.storagePerGb;
+        const total = computeTotal + storageTotal;
+        return {
+          id,
+          ...v,
+          total,
+          perUnit: total / count,
+          unitLabel: '/GPU/mo',
+          tierBadge: `${fmtUsdExact(r.hourly)} / GPU / hr`,
+          breakdown: [
+            `Compute (${count}× ${hrs} hrs): ${fmtUsdExact(computeTotal)}`,
+            `Storage (${storage} GB): ${fmtUsdExact(storageTotal)}`
+          ],
+          note: r.note
+        };
+      };
+
+      return [buildItem('runpod'), buildItem('lambda'), buildItem('replicate')];
+    }
+
+    function renderCards(items) {
+      const minTotal = Math.min(...items.map(i => i.total));
+      const container = document.getElementById('cards-grid');
+
+      container.innerHTML = items.map(item => {
+        const isCheapest = Math.abs(item.total - minTotal) < 0.01;
+        return `
+          <div class="relative flex flex-col bg-white rounded-2xl border ${isCheapest ? 'border-emerald-500 ring-2 ring-emerald-100 shadow-md' : 'border-slate-200 shadow-sm'} p-5 sm:p-6 transition-all">
+            ${isCheapest ? `
+              <div class="absolute -top-3 left-5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Cheapest Estimate
+              </div>
+            ` : ''}
+
+            <div class="flex items-start justify-between gap-2 mb-3 ${isCheapest ? 'mt-1' : ''}">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">${item.name}</h3>
+                <p class="text-xs text-slate-500">${item.tagline}</p>
+              </div>
+              <span class="text-[11px] font-medium px-2 py-1 rounded-md bg-slate-100 text-slate-700 whitespace-nowrap">
+                ${item.tierBadge}
+              </span>
+            </div>
+
+            <div class="my-3 pb-3 border-b border-slate-100">
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-3xl font-extrabold tracking-tight text-slate-900">${fmtUsd(item.total)}</span>
+                <span class="text-xs font-medium text-slate-500">/ month</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">${fmtUsdExact(item.perUnit)} ${item.unitLabel}</div>
+            </div>
+
+            <ul class="space-y-1.5 text-xs text-slate-700 mb-3">
+              ${item.breakdown.map(line => `
+                <li class="flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full ${isCheapest ? 'bg-emerald-500' : 'bg-indigo-400'} shrink-0"></span>
+                  <span>${line}</span>
+                </li>
+              `).join('')}
+            </ul>
+
+            <p class="text-xs text-slate-500 leading-relaxed mb-5 flex-1">
+              ${item.note}
+            </p>
+
+            <div class="space-y-2 mt-auto">
+              <!-- Official vendor pricing link -->
+              <a
+                href="${item.officialUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                      class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  isCheapest
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200'
+                }"
+              >
+                Try / Check Official Pricing
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+              </a>
+              
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderKPIs(items) {
+      const sorted = [...items].sort((a, b) => a.total - b.total);
+      const lowest = sorted[0];
+      const highest = sorted[sorted.length - 1];
+      const savings = highest.total - lowest.total;
+
+      document.getElementById('kpi-winner').textContent = lowest.name;
+      document.getElementById('kpi-lowest').textContent = fmtUsd(lowest.total);
+      document.getElementById('kpi-savings').textContent = fmtUsd(savings);
+
+      if (state.activeTab === 'coding') {
+        document.getElementById('kpi-unit-label').textContent = 'Lowest / Seat / Mo';
+      } else {
+        document.getElementById('kpi-unit-label').textContent = 'Lowest / GPU / Mo';
+      }
+      document.getElementById('kpi-unit-val').textContent = fmtUsdExact(lowest.perUnit);
+    }
+
+    function renderDecisionNotes(items) {
+      const el = document.getElementById('decision-notes');
+      if (state.activeTab === 'coding') {
+        el.innerHTML = `
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong class="text-slate-900">Predictable budgets:</strong> Fixed Cursor seats help cap spend when teams want one bill and admin analytics.
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong class="text-slate-900">Variable/light usage:</strong> Pay-as-you-go API keys avoid paying full monthly seat fees for contractors or occasional PMs.
+          </div>
+          <div class="p-3 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-900">
+            <strong>Watch output tokens:</strong> Heavy agent loops read many files and generate output tokens priced 5× higher than input tokens. Always set monthly hard caps.
+          </div>
+        `;
+      } else {
+        const rates = GPU_RATES[state.gpuClass];
+        const utilPct = Math.round((state.gpuHours / 730) * 100);
+        const dedicatedBest = Math.min(rates.runpod.hourly, rates.lambda.hourly);
+        const ratio = (rates.replicate.hourly / dedicatedBest).toFixed(1);
+        el.innerHTML = `
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong class="text-slate-900">Utilization snapshot:</strong> ${state.gpuHours} hrs/mo is roughly <strong>${utilPct}%</strong> of a 24/7 month (730 hrs).
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong class="text-slate-900">Serverless trade-off:</strong> Replicate charges ~${ratio}× the hourly dedicated rate per active second — great for bursty traffic, costly for continuous runs.
+          </div>
+          <div class="p-3 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-900">
+            <strong>Cost guardrail:</strong> Delete idle network volumes and set auto-stop timers on dev pods so forgotten instances don’t drain credits.
+          </div>
+        `;
+      }
+    }
+
+    function renderChart(items) {
+      const ctx = document.getElementById('costChart').getContext('2d');
+      const minTotal = Math.min(...items.map(i => i.total));
+      const labels = items.map(i => i.name);
+      const data = items.map(i => Math.round(i.total * 100) / 100);
+      const bgColors = items.map(i => Math.abs(i.total - minTotal) < 0.01 ? '#059669' : '#6366f1');
+
+      if (chartInstance) {
+        chartInstance.data.labels = labels;
+        chartInstance.data.datasets[0].data = data;
+        chartInstance.data.datasets[0].backgroundColor = bgColors;
+        chartInstance.update();
+        return;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Est. Monthly Cost (USD)',
+            data,
+            backgroundColor: bgColors,
+            borderRadius: 8,
+            maxBarThickness: 64
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` $${ctx.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / month`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                callback: (val) => '$' + Number(val).toLocaleString('en-US')
+              }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    let lastRenderedItems = [];
+
+    function update() {
+      // Sync display values
+      document.getElementById('val-seats').textContent = state.seats;
+      document.getElementById('val-coding-hours').textContent = `${state.codingHours} hrs`;
+      document.getElementById('val-gpu-count').textContent = `${state.gpuCount}x`;
+      document.getElementById('val-gpu-hours').textContent = `${state.gpuHours} hrs`;
+      document.getElementById('val-storage').textContent = `${state.storageGb} GB`;
+
+      const items = state.activeTab === 'coding' ? computeCodingResults() : computeGpuResults();
+      lastRenderedItems = items;
+
+      renderKPIs(items);
+      renderCards(items);
+      renderDecisionNotes(items);
+      renderChart(items);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const tabCoding = document.getElementById('tab-coding');
+      const tabGpu = document.getElementById('tab-gpu');
+      const ctrlCoding = document.getElementById('controls-coding');
+      const ctrlGpu = document.getElementById('controls-gpu');
+
+      if (tab === 'coding') {
+        tabCoding.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        tabCoding.setAttribute('aria-selected', 'true');
+        tabGpu.className = 'px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+        tabGpu.setAttribute('aria-selected', 'false');
+        ctrlCoding.classList.remove('hidden');
+        ctrlGpu.classList.add('hidden');
+      } else {
+        tabGpu.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        tabGpu.setAttribute('aria-selected', 'true');
+        tabCoding.className = 'px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+        tabCoding.setAttribute('aria-selected', 'false');
+        ctrlGpu.classList.remove('hidden');
+        ctrlCoding.classList.add('hidden');
+      }
+      update();
+    }
+
+    function setCodingMode(mode) {
+      state.codingMode = mode;
+      const btnInd = document.getElementById('coding-mode-individual');
+      const btnTeam = document.getElementById('coding-mode-team');
+      if (mode === 'individual') {
+        btnInd.className = 'px-2.5 py-1 rounded-md font-medium bg-indigo-50 text-indigo-700 border border-indigo-200';
+        btnTeam.className = 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+      } else {
+        btnTeam.className = 'px-2.5 py-1 rounded-md font-medium bg-indigo-50 text-indigo-700 border border-indigo-200';
+        btnInd.className = 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+      }
+      update();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function copySummary() {
+      const lines = [];
+      if (state.activeTab === 'coding') {
+        lines.push(`AI Coding Cost Estimate (Late 2026 Reference — Verify Live Pricing)`);
+        lines.push(`Inputs: ${state.seats} seat(s), ${state.codingHours} hrs/seat/mo, ${INTENSITY_PROFILES[state.intensity].label} intensity, ${state.codingMode} billing`);
+      } else {
+        lines.push(`Cloud GPU Cost Estimate (Late 2026 Reference — Verify Live Pricing)`);
+        lines.push(`Inputs: ${state.gpuCount}x ${GPU_RATES[state.gpuClass].label}, ${state.gpuHours} active hrs/mo, ${state.includeStorage ? state.storageGb : 0} GB storage`);
+      }
+      lines.push('---');
+      lastRenderedItems.forEach(item => {
+        lines.push(`- ${item.name}: ~${fmtUsdExact(item.total)}/mo (${item.officialUrl})`);
+      });
+      const text = lines.join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Estimate summary copied!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Estimate summary copied!');
+      } catch (e) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Event bindings
+    document.getElementById('tab-coding').addEventListener('click', () => switchTab('coding'));
+    document.getElementById('tab-gpu').addEventListener('click', () => switchTab('gpu'));
+    document.getElementById('coding-mode-individual').addEventListener('click', () => setCodingMode('individual'));
+    document.getElementById('coding-mode-team').addEventListener('click', () => setCodingMode('team'));
+
+    document.getElementById('input-seats').addEventListener('input', (e) => { state.seats = Number(e.target.value); update(); });
+    document.getElementById('input-coding-hours').addEventListener('input', (e) => { state.codingHours = Number(e.target.value); update(); });
+    document.getElementById('input-intensity').addEventListener('change', (e) => { state.intensity = e.target.value; update(); });
+
+    document.getElementById('input-gpu-class').addEventListener('change', (e) => { state.gpuClass = e.target.value; update(); });
+    document.getElementById('input-gpu-count').addEventListener('input', (e) => { state.gpuCount = Number(e.target.value); update(); });
+    document.getElementById('input-gpu-hours').addEventListener('input', (e) => { state.gpuHours = Number(e.target.value); update(); });
+    document.getElementById('input-storage').addEventListener('input', (e) => { state.storageGb = Number(e.target.value); update(); });
+    document.getElementById('toggle-idle-storage').addEventListener('change', (e) => { state.includeStorage = e.target.checked; update(); });
+
+    document.getElementById('btn-copy-summary').addEventListener('click', copySummary);
+
+
+    function copyChecklist(listId, title) {
+      const items = Array.from(document.querySelectorAll(`#${listId} li`)).map(li => {
+        const checked = li.querySelector('input[type="checkbox"]').checked ? '[x]' : '[ ]';
+        return `${checked} ${li.querySelector('span').innerText.trim()}`;
+      });
+      const text = [title, '---', ...items].join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Checklist copied!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    document.getElementById('btn-copy-checklist-a').addEventListener('click', () =>
+      copyChecklist('checklist-a', 'AI Tool Selection Checklist')
+    );
+    document.getElementById('btn-copy-checklist-b').addEventListener('click', () =>
+      copyChecklist('checklist-b', '10-Minute Cloud GPU Setup & Cost Guardrails Checklist')
+    );
+
+    // Initial render
+    update();
+  </script>
+</body>
+</html>

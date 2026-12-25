@@ -1,0 +1,13 @@
+{
+  "name": "ai-cost-comparator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone AI Cost Comparator mini-site",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
