@@ -4,6 +4,8 @@ A lightweight, standalone web tool for estimating monthly spend across AI coding
 
 - **Live URL:** https://ai-cost-comparator-production.up.railway.app
 - **Healthcheck:** `/healthz` (`200 OK`)
+- **Sitemap:** `/sitemap.xml`
+- **Robots:** `/robots.txt`
 - **Hosting:** Railway (`ai-cost-comparator` service, `production` environment)
 - **Serverless / App Sleeping:** Enabled (`sleepApplication: true` — scales to zero when idle)
 
