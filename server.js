@@ -4,7 +4,18 @@ const path = require('path');
 
 const PORT = Number(process.env.PORT) || 3000;
 const INDEX_PATH = path.join(__dirname, 'index.html');
+const SITEMAP_PATH = path.join(__dirname, 'sitemap.xml');
+const ROBOTS_PATH = path.join(__dirname, 'robots.txt');
 const indexHtml = fs.readFileSync(INDEX_PATH);
+const sitemapXml = fs.readFileSync(SITEMAP_PATH);
+const robotsTxt = fs.readFileSync(ROBOTS_PATH);
+
+const HTML_HEADERS = {
+  'Content-Type': 'text/html; charset=utf-8',
+  'Cache-Control': 'public, max-age=300',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin'
+};
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
@@ -16,13 +27,28 @@ const server = http.createServer((req, res) => {
   }
 
   if (urlPath === '/' || urlPath === '/index.html') {
-    res.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=300',
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'strict-origin-when-cross-origin'
-    });
+    res.writeHead(200, HTML_HEADERS);
     res.end(indexHtml);
+    return;
+  }
+
+  if (urlPath === '/sitemap.xml') {
+    res.writeHead(200, {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=300',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    res.end(sitemapXml);
+    return;
+  }
+
+  if (urlPath === '/robots.txt') {
+    res.writeHead(200, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=300',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    res.end(robotsTxt);
     return;
   }
 
