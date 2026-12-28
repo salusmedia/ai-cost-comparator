@@ -26,6 +26,16 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (urlPath === '/favicon.ico' || urlPath === '/favicon.svg') {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#4f46e5"/></svg>';
+    res.writeHead(200, {
+      'Content-Type': 'image/svg+xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=86400'
+    });
+    res.end(svg);
+    return;
+  }
+
   if (urlPath === '/' || urlPath === '/index.html') {
     res.writeHead(200, HTML_HEADERS);
     res.end(indexHtml);
